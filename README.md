@@ -4,7 +4,7 @@
 
 # ThreatIQ
 
-**AI-assisted threat intelligence platform: paste an IOC or a raw log, get MITRE ATT&CK mapping, enrichment from 10 intel feeds, Sigma rules and a PDF report.**
+AI-assisted threat intelligence platform: paste an IOC or a raw log, get MITRE ATT&CK mapping, enrichment from 10 intel feeds, Sigma rules and a PDF report.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.0-000000?style=flat-square&logo=flask&logoColor=white)
@@ -20,20 +20,20 @@
 
 ## Why I built it
 
-In a SOC, a single suspicious IP or PowerShell line means opening five browser tabs (VirusTotal, AbuseIPDB, OTX, ATT&CK, a Sigma repo) before you can even write the ticket. ThreatIQ puts that whole triage loop behind one input box: **extract → enrich → map → detect → report**.
+In a SOC, a single suspicious IP or PowerShell line means opening five browser tabs (VirusTotal, AbuseIPDB, OTX, ATT&CK, a Sigma repo) before you can even write the ticket. ThreatIQ puts that whole triage loop behind one input box: extract → enrich → map → detect → report.
 
 ## Features
 
 | Area | What it does |
 |---|---|
-| **IOC extraction** | Regex-based extraction of IPv4 (public and RFC 1918), domains, URLs and MD5/SHA1/SHA256 hashes from any pasted text, with de-duplication and noise filtering |
-| **Threat intel enrichment** | Queries **10 sources in parallel** (thread pool): VirusTotal, AbuseIPDB, AlienVault OTX, GreyNoise, ThreatFox, MalwareBazaar, URLhaus, urlscan.io, Hybrid Analysis, ip-api |
-| **ATT&CK mapping** | **56 built-in detection patterns** covering **51 technique IDs** (e.g. encoded PowerShell → T1059.001) plus a 4-stage LLM pipeline that reconstructs the attack, maps TTPs with per-technique confidence and kill-chain phase |
-| **Attribution hints** | Profiles of **40+ APT groups** (`data/actor_profiles.json`) with a TTP-to-actor map used to suggest, never assert, a likely actor |
-| **Sigma rule generation** | Builds Sigma rules per detected technique from Windows, Linux and network templates; exports as YAML |
-| **PDF reports** | Analyst-style report (ReportLab) with threat level, timeline, TTP table, IOCs and recommendations |
-| **Security of the app itself** | JWT access/refresh tokens, bcrypt password hashing, account lockout after failed logins, rate limiting (Flask-Limiter), audit log table, all secrets from environment variables |
-| **History** | Every analysis stored per user in SQLite and searchable by IOC |
+| IOC extraction | Regex-based extraction of IPv4 (public and RFC 1918), domains, URLs and MD5/SHA1/SHA256 hashes from any pasted text, with de-duplication and noise filtering |
+| Threat intel enrichment | Queries 10 sources in parallel (thread pool): VirusTotal, AbuseIPDB, AlienVault OTX, GreyNoise, ThreatFox, MalwareBazaar, URLhaus, urlscan.io, Hybrid Analysis, ip-api |
+| ATT&CK mapping | 56 built-in detection patterns covering 51 technique IDs (e.g. encoded PowerShell → T1059.001) plus a 4-stage LLM pipeline that reconstructs the attack, maps TTPs with per-technique confidence and kill-chain phase |
+| Attribution hints | Profiles of 40+ APT groups (`data/actor_profiles.json`) with a TTP-to-actor map used to suggest, never assert, a likely actor |
+| Sigma rule generation | Builds Sigma rules per detected technique from Windows, Linux and network templates; exports as YAML |
+| PDF reports | Analyst-style report (ReportLab) with threat level, timeline, TTP table, IOCs and recommendations |
+| Security of the app itself | JWT access/refresh tokens, bcrypt password hashing, account lockout after failed logins, rate limiting (Flask-Limiter), audit log table, all secrets from environment variables |
+| History | Every analysis stored per user in SQLite and searchable by IOC |
 
 ## Architecture
 
@@ -52,7 +52,7 @@ In a SOC, a single suspicious IP or PowerShell line means opening five browser t
    └── database.py        SQLite: users, analyses, audit_log
 ```
 
-**How an analysis runs**
+How an analysis runs
 
 1. Input is classified (IP / hash / URL / domain / log / free text) and IOCs are extracted.
 2. Public IOCs are enriched in parallel; private IPs are kept as internal context.
@@ -132,6 +132,6 @@ Built for defensive security, education and SOC triage. Only submit data you are
 
 <div align="center">
 
-Built by **[Rajul Gupta](https://github.com/rajul97)** · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajul-gupta-5b87a0188/)
+Built by [Rajul Gupta](https://github.com/rajul97) · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajul-gupta-5b87a0188/)
 
 </div>
