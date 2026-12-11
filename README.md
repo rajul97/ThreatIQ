@@ -132,6 +132,6 @@ Built for defensive security, education and SOC triage. Only submit data you are
 
 <div align="center">
 
-Built by [Rajul Gupta](https://github.com/rajul97) · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajul-gupta-5b87a0188/)
+Built by [Rajul Gupta](https://github.com/rajul97) · MSc Cybersecurity, UWTSD London · [LinkedIn](https://linkedin.com/in/rajulgupta-cybersecurity/)
 
 </div>
