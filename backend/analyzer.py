@@ -19,16 +19,16 @@ from validator import get_validation_summary
 logger = logging.getLogger('threatiq')
 
 # ── Clients ────────────────────────────────────────────────────
-_anthropic_client: Optional[anthropic.Anthropic] = None
+_llm_client: Optional[anthropic.Anthropic] = None
 
 
-def _get_claude() -> anthropic.Anthropic:
-    global _anthropic_client
-    if _anthropic_client is None:
-        _anthropic_client = anthropic.Anthropic(
+def _get_llm_client() -> anthropic.Anthropic:
+    global _llm_client
+    if _llm_client is None:
+        _llm_client = anthropic.Anthropic(
             api_key=os.getenv('ANTHROPIC_API_KEY', '')
         )
-    return _anthropic_client
+    return _llm_client
 
 
 # ══════════════════════════════════════════════════════════════
@@ -372,8 +372,8 @@ def _parse_llm_json(raw: str) -> Dict:
     raise json.JSONDecodeError("Cannot repair LLM JSON", original[:100], 0)
 
 
-def _call_claude(prompt: str, is_final: bool = False) -> Dict:
-    client = _get_claude()
+def _call_llm(prompt: str, is_final: bool = False) -> Dict:
+    client = _get_llm_client()
     # FIX: use correct current model strings
     model = 'claude-sonnet-4-6' if is_final else 'claude-haiku-4-5-20251001'
     max_tokens = 4096 if is_final else 2048   # FIX: 1024 too tight for Call 2 TTP lists
@@ -389,14 +389,14 @@ def _call_claude(prompt: str, is_final: bool = False) -> Dict:
         try:
             return _parse_llm_json(raw)
         except json.JSONDecodeError as e:
-            logger.error(f"Claude JSON parse FINAL failure: {e}")
+            logger.error(f"LLM JSON parse FINAL failure: {e}")
             logger.error(f"Full raw output ({len(raw)} chars): {repr(raw[:600])}")
             return {}
     except anthropic.APIStatusError as e:
-        logger.error(f"Claude API error {e.status_code}: {e.message}")
+        logger.error(f"LLM API error {e.status_code}: {e.message}")
         raise
     except Exception as e:
-        logger.error(f"Claude call error: {e}")
+        logger.error(f"LLM call error: {e}")
         raise
 
 
@@ -478,7 +478,7 @@ def analyze_threat(
 ) -> Dict:
     """
     Main analysis pipeline.
-    Runs 4-step chain-of-thought analysis using Claude.
+    Runs 4-step chain-of-thought analysis using an LLM.
     """
     start_time = time.time()
     ioc_summary = get_ioc_summary(iocs)
@@ -492,7 +492,7 @@ def analyze_threat(
     # ── Call 1: Classification ─────────────────────────────────
     try:
         prompt1 = _build_call1_prompt(raw_input, input_type, iocs, ioc_summary)
-        call1_result = _call_claude(prompt1, is_final=False)
+        call1_result = _call_llm(prompt1, is_final=False)
         logger.debug("Call 1 complete")
     except Exception as e:
         logger.error(f"Call 1 failed: {e}")
@@ -501,7 +501,7 @@ def analyze_threat(
     # ── Call 2: TTP Mapping ────────────────────────────────────
     try:
         prompt2 = _build_call2_prompt(raw_input, call1_result, iocs, validation_summary)
-        call2_result = _call_claude(prompt2, is_final=False)
+        call2_result = _call_llm(prompt2, is_final=False)
         logger.debug(f"Call 2 complete | ttps={len(call2_result.get('ttps', []))}")
     except Exception as e:
         logger.error(f"Call 2 failed: {e}")
@@ -510,26 +510,26 @@ def analyze_threat(
     # ── Call 3: Attribution ────────────────────────────────────
     try:
         prompt3 = _build_call3_prompt(raw_input, call1_result, call2_result, iocs)
-        call3_result = _call_claude(prompt3, is_final=False)
+        call3_result = _call_llm(prompt3, is_final=False)
         logger.debug("Call 3 complete")
     except Exception as e:
         logger.error(f"Call 3 failed: {e}")
         call3_result = {'threat_actor': {'suspected': 'Unknown'}, 'cves': []}
 
 
-    # ── Call 4: Final Synthesis (Claude Sonnet) ────────────────
+    # ── Call 4: Final Synthesis (stronger model) ────────────────
     try:
         prompt4 = _build_call4_prompt(
             raw_input, call1_result, call2_result,
             call3_result, validation_summary
         )
-        final_result = _call_claude(prompt4, is_final=True)
+        final_result = _call_llm(prompt4, is_final=True)
         logger.debug("Call 4 complete — final synthesis done")
     except Exception as e:
         logger.error(f"Call 4 failed: {e}")
         final_result = _build_fallback_result(call2_result, call3_result, input_type)
 
-    # FIX: _call_claude returns {} (not exception) on parse failure — check for it
+    # FIX: _call_llm returns {} (not exception) on parse failure — check for it
     if not final_result or not final_result.get('summary'):
         logger.warning("Call 4 returned empty/incomplete result — using fallback")
         final_result = _build_fallback_result(call2_result, call3_result, input_type)

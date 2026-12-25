@@ -8,7 +8,7 @@ AI-assisted threat intelligence platform: paste an IOC or a raw log, get MITRE A
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.0-000000?style=flat-square&logo=flask&logoColor=white)
-![Claude API](https://img.shields.io/badge/LLM-Claude_API-D97757?style=flat-square)
+![LLM API](https://img.shields.io/badge/Analysis-LLM_API-555555?style=flat-square)
 ![MITRE ATT&CK](https://img.shields.io/badge/MITRE-ATT%26CK-E20000?style=flat-square)
 ![Sigma](https://img.shields.io/badge/Detections-Sigma-1f6feb?style=flat-square)
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)

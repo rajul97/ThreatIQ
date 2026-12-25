@@ -1234,7 +1234,7 @@ def _build_appendix(data, S):
 
     now_str  = datetime.now(timezone.utc).isoformat()
     proc_ms  = meta.get('processing_time_ms', meta.get('processing_time', 0))
-    ai_eng   = meta.get('ai_engine', 'Claude Sonnet-4 (Anthropic)')
+    ai_eng   = meta.get('ai_engine', 'LLM API')
     dual_v   = 'True' if meta.get('dual_validated', False) else 'False'
     api_c    = str(meta.get('api_calls', data.get('api_calls', 4)))
     ioc_srcs = 'OTX, MalwareBazaar, URLhaus, ThreatFox, GreyNoise, URLScan, AbuseIPDB, VirusTotal, HybridAnalysis'
@@ -1279,8 +1279,7 @@ def _build_appendix(data, S):
         ('ThreatFox',      'IOC threat feed',                     'API'),
         ('HybridAnalysis', 'Sandbox malware analysis',            'API'),
         ('ipapi',          'IP geolocation service',              'API'),
-        ('Claude Sonnet',  'Primary AI analysis engine',          'AI'),
-        ('Gemini Pro',     'Secondary AI validation',             'AI'),
+        ('LLM API',        'Analysis engine',                     'AI'),
         ('MITRE ATT&CK',   'TTP framework mapping database',      'DB'),
         ('SIGMA Engine',   'Detection rule generation',           'INT'),
     ]
